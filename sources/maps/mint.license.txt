@@ -1,0 +1,22 @@
+Mint
+====
+
+- Author: monad
+- License: GPLv3
+- Green texture: modified Xonotic texture.
+- Map scale: 1.125
+
+
+Story
+-----
+
+After the last intergalactic war of the Xonotian era, most of the plant species 
+became extinct.
+
+Because humans longed mint flavor, they built a facility that produces mint 
+flavored slime.
+
+But, mint flavored slime is excellent product to make powerful weapons, so 
+several factions started to fight for the control of the facitility.
+
+

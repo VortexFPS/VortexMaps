@@ -1,0 +1,12 @@
+title Mint
+description a mint flavored facility
+author monad
+
+has weapons
+gametype dm
+gametype lms
+gametype ka
+gametype kh
+gametype ft
+gametype ca
+gametype tdm

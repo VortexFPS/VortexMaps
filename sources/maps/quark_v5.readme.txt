@@ -1,0 +1,71 @@
+-----------------
+QUARK (version 5)
+-----------------
+This is a small Xonotic map primarily intended for duels, but playable in a lot of other game modes.
+
+
+---------
+Changelog
+---------
+
+quark_v5 (03/10/23):
+    - Fixed an invisible perching spot next to the upper platform in the main room.
+    - Replaced the flare light model with a custom texture and shader. Put additional flare lights on top of the map.
+    - Compiled the map with Xonotic's new default light settings.
+    - Improved the bot waypoints (the bots can now jump to the Mega Health and use the jumppad in the lower corridor).
+    - Removed the info_location entities, they had no real use.
+    - Changed the license from GPL2 to GPL3.
+    - Various minor tweaks.
+
+quark_v4 (30/07/18):
+    - Raised the door facing the top teleporter exit and the door in the crylink room, since players bumped on the wall at high speed.
+    - Refactored the crylink room a bit, added a ramp jump.
+    - Raised the ceiling a bit in the lower corridor.
+    - Added a pipe under the small platform with 3 shards, usable as a ramp jump.
+    - Better bot waypoints, provided by terencehill (thanks!).
+    - Use new weapon entities names: nex -> vortex, rocketlauncher -> devastator, etc.
+    - Added info_location entities.
+    - Minor brush and texture cleanups + minor additional details.
+
+quark_v3 (30/01/18):
+    - Added a ramp jump in the Mortar room.
+    - More map details (radio pylon, additional pipes, etc.).
+    - Ambient sounds.
+    - Improved the hint brushes + minor brush cleanup.
+    - Fixed a few misaligned textures.
+    - Various other small improvements.
+    
+quark_v2 (14/05/17):
+    - Enlarged the Devastator room a little.
+    - Brush cleanup (better hint brushes + removed useless clips).
+    - More map details, especially in the lower corridor / jump pad area.
+    - Properly sized map picture.
+
+quark_v1a (28/01/17): 
+    - Reduced one door thickness from 128qu to 64qu.
+    - Removed Hagar and replaced it with Crylink.
+    - Rearranged shards and ammo a bit.
+
+quark_v1 (18/01/17): 
+    - Initial release
+
+
+-------
+Contact
+-------
+Author: Yannick "SpiKe" Le Guen (Spike29 on IRC and Matrix)
+Email: leguen.yannick@gmail.com
+
+
+-----------
+License
+-----------
+This map is released under the terms of the GNU GENERAL PUBLIC LICENSE version 3 (GPL3).
+See LICENSE.txt for more information.
+
+
+----------
+Thanks
+----------
+Thanks to terencehill for the optimized bot waypoints!
+Thanks to Smilecythe, Justin and others for their feedback!
