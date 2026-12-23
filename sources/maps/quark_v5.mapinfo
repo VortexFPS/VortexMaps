@@ -1,0 +1,13 @@
+title Quark
+description A small duel map
+author SpiKe
+cdtrack 12
+has weapons
+gametype duel
+gametype dm
+gametype lms
+gametype ka
+gametype tdm
+gametype ca
+gametype kh
+gametype ft
