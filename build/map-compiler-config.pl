@@ -29,8 +29,12 @@ our $Q3MAP2FLAGS = '-fs_forbiddenpath xonotic*-data*.pk3* '
                  . '-fs_forbiddenpath *-q3map2.zip '
                  . '-fs_forbiddenpath shared-*.zip';
 
-# Per-phase defaults stay exactly as upstream ships them. Each map's own .map.options then adds or
-# overrides on top, which is the whole point: those per-map flags are deliberate authoring decisions.
-# Do NOT "normalise" them here.
+# Match Xonotic 0.8.6's -light defaults (-fast -fastbounce -samples 4 -randomsamples -bouncegrid
+# -bounce 8, omitting -fastallocate / -nobouncestore / -dirtdepth 64 -dirtscale 0.8). Without -fast,
+# maps-2026.08 baked q3map_surfacelight backsplash rings through Xoylent's 12-unit underside floors.
+# Each map's own .map.options still appends or overrides on top of these defaults.
+our $LIGHTFLAGS = '-lightmapsize 1024 -lightmapsearchpower 4 -deluxe -patchshadows '
+                . '-fast -fastbounce -samples 4 -randomsamples -bouncegrid -bounce 8 '
+                . '-dirty -fill';
 
 1;
