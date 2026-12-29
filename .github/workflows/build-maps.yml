@@ -223,10 +223,21 @@ jobs:
           echo "::error::Failed to check out ${ARENA_REPO} data/core.pk3dir after 3 attempts"
           exit 1
 
-      - uses: actions/download-artifact@v4
+      # Restore q3map2 from the cache saved by `compiler`, falling back to the artifact only on a miss.
+      # Avoids 31 matrix jobs hitting the GitHub artifact API (which flaked with ListArtifacts ECONNRESET).
+      - name: Restore q3map2 from cache
+        id: q3map2-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: q3map2-bin
+          key: q3map2-${{ env.NETRADIANT_REF }}-${{ runner.os }}
+
+      - name: Download q3map2 artifact (cache miss fallback)
+        if: steps.q3map2-cache.outputs.cache-hit != 'true'
+        uses: actions/download-artifact@v4
         with:
           name: q3map2
-          path: bin
+          path: q3map2-bin
 
       # q3map2 is dynamically linked, and this is a DIFFERENT runner from the one that built it.
       - name: Install the q3map2 runtime libraries
@@ -239,8 +250,8 @@ jobs:
       # the real message ("libminizip.so.1: cannot open shared object file") was buried in its output.
       - name: Check q3map2 can load
         run: |
-          chmod +x bin/q3map2
-          if ldd -r bin/q3map2 2>&1 | grep -E 'not found|undefined symbol'; then
+          chmod +x q3map2-bin/q3map2
+          if ldd -r q3map2-bin/q3map2 2>&1 | grep -E 'not found|undefined symbol'; then
             echo "::error::q3map2 has unsatisfied runtime dependencies - Q3MAP2_DEPS is incomplete"
             exit 1
           fi
@@ -256,7 +267,7 @@ jobs:
         working-directory: maps
         env:
           VORTEXARENA_ROOT: ${{ github.workspace }}/arena
-          VORTEXMAPS_Q3MAP2: ${{ github.workspace }}/bin/q3map2
+          VORTEXMAPS_Q3MAP2: ${{ github.workspace }}/q3map2-bin/q3map2
         run: |
           chmod +x build/vendor/xonotic-map-compiler
           cp build/map-compiler-config.pl "$HOME/.xonotic-map-compiler"
