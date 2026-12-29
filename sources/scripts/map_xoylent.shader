@@ -150,6 +150,9 @@ textures/map_xoylent/border_withlight
 	q3map_surfacelight 2500
 	q3map_lightRGB 1 0.875 0.75
 	q3map_lightSubdivide 64
+	// Disable default 23-unit backsplash point lights so downward-angled (nz ~ -0.73) floor-trim strips
+	// at z=76/396 cannot project sub-lights through the 12-unit floor slabs onto the underside hull (z=64/384).
+	q3map_backsplash 0 0
 	{
 		map textures/map_xoylent/border_withlight.tga
 	}
