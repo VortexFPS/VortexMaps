@@ -104,9 +104,17 @@ export do_dds=true do_jpeg=false do_jpeg_if_not_dds=false \
 
 # xargs rather than a bash loop: the converter takes many files per invocation, so batching cuts
 # process startup, and -P gives parallelism the script does not have itself.
-printf './%s\n' "${images[@]}" \
+# Vendored cached-converter.sh writes a PID-less temp file per content hash (new-<sum>-1.dds), so
+# parallel workers hitting duplicate-content images can race and make xargs exit 123. Retry once
+# sequentially (-P 1) on failure so already-cached files hardlink cleanly and any raced item finishes.
+if ! printf './%s\n' "${images[@]}" \
     | xargs -d '\n' -n 64 -P "$JOBS" "$converter" \
-    2> >(grep -vE '^Handling |^selfprofile_counter_' >&2 || true)
+    2> >(grep -vE '^Handling |^selfprofile_counter_' >&2 || true); then
+    echo "parallel texture pass failed (possible cached-converter temp-file race); retrying sequentially..." >&2
+    printf './%s\n' "${images[@]}" \
+        | xargs -d '\n' -n 64 -P 1 "$converter" \
+        2> >(grep -vE '^Handling |^selfprofile_counter_' >&2 || true)
+fi
 
 if [ ! -d dds ]; then
     echo "error: the converter produced no dds/ tree" >&2
