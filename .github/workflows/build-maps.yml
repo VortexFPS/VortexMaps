@@ -142,6 +142,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       maps: ${{ steps.list.outputs.maps }}
+      arena_key: ${{ steps.list.outputs.arena_key }}
     steps:
       - uses: actions/checkout@v4
       - id: list
@@ -153,7 +154,35 @@ jobs:
           fi
           printf '%s' "$names" | tr ' ' '\n' | grep . | jq -R . | jq -cs . > maps.json
           echo "maps=$(cat maps.json)" >> "$GITHUB_OUTPUT"
+          cfg_hash=$(sha256sum build/map-compiler-config.pl | cut -d' ' -f1)
+          echo "arena_key=arena-core-${ARENA_REF}-${cfg_hash}" >> "$GITHUB_OUTPUT"
           echo "building $(jq length maps.json) map(s): $names"
+
+      # Prime the game content cache ONCE before the 31-job matrix fans out, so 10 parallel map
+      # runners never simultaneously clone data/core.pk3dir from GitHub.
+      - name: Cache the game content slice
+        id: arena-cache
+        uses: actions/cache@v4
+        with:
+          path: arena
+          key: ${{ steps.list.outputs.arena_key }}
+
+      - name: Check out the game content slice
+        if: steps.arena-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 10
+        run: |
+          for attempt in 1 2 3; do
+            echo "Checkout attempt $attempt/3 for ${ARENA_REPO}@${ARENA_REF} (data/core.pk3dir)..."
+            rm -rf arena
+            if timeout 180 git clone --depth 1 --filter=blob:none --no-checkout                 --branch "${ARENA_REF}" "https://github.com/${ARENA_REPO}.git" arena               && timeout 180 git -C arena sparse-checkout set data/core.pk3dir               && timeout 180 git -C arena checkout; then
+              rm -rf arena/.git
+              exit 0
+            fi
+            echo "Attempt $attempt failed; retrying in 10s..." >&2
+            sleep 10
+          done
+          echo "::error::Failed to check out ${ARENA_REPO} data/core.pk3dir after 3 attempts"
+          exit 1
 
   build:
     needs: [compiler, discover]
@@ -168,26 +197,31 @@ jobs:
         with:
           path: maps
 
-      # Only the slice of the game's content a map compile actually reaches for. Sparse and blobless:
-      # data/ is ~900 MB in full, and this takes the core pack only. Cached so 31 jobs do not each
-      # re-clone it.
+      # Only the slice of the game's content a map compile actually reaches for. Primed once in
+      # discover; bounded retry fallback protects against cache eviction or transient checkout hangs.
       - name: Cache the game content slice
         id: arena-cache
         uses: actions/cache@v4
         with:
           path: arena
-          key: arena-core-${{ env.ARENA_REF }}-${{ hashFiles('maps/build/map-compiler-config.pl') }}
+          key: ${{ needs.discover.outputs.arena_key }}
 
       - name: Check out the game content slice
         if: steps.arena-cache.outputs.cache-hit != 'true'
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ env.ARENA_REPO }}
-          ref: ${{ env.ARENA_REF }}
-          path: arena
-          sparse-checkout: data/core.pk3dir
-          sparse-checkout-cone-mode: true
-          filter: blob:none
+        timeout-minutes: 10
+        run: |
+          for attempt in 1 2 3; do
+            echo "Checkout fallback attempt $attempt/3 for ${ARENA_REPO}@${ARENA_REF} (data/core.pk3dir)..."
+            rm -rf arena
+            if timeout 180 git clone --depth 1 --filter=blob:none --no-checkout                 --branch "${ARENA_REF}" "https://github.com/${ARENA_REPO}.git" arena               && timeout 180 git -C arena sparse-checkout set data/core.pk3dir               && timeout 180 git -C arena checkout; then
+              rm -rf arena/.git
+              exit 0
+            fi
+            echo "Attempt $attempt failed; retrying in 10s..." >&2
+            sleep 10
+          done
+          echo "::error::Failed to check out ${ARENA_REPO} data/core.pk3dir after 3 attempts"
+          exit 1
 
       - uses: actions/download-artifact@v4
         with:
